@@ -26,8 +26,14 @@ public class PayrollServer {
         System.out.println("Loaded employees: " +
                 employeeManager.getEmployeeCount());
 
-        HttpServer server = HttpServer.create(
-                new InetSocketAddress("127.0.0.1", 8080), 0);
+        
+int port = Integer.parseInt(
+        System.getenv().getOrDefault("PORT", "8080")
+);
+
+HttpServer server = HttpServer.create(
+        new InetSocketAddress("0.0.0.0", port), 0);
+
 
         server.createContext("/api/employees",
                 PayrollServer::handleEmployees);
@@ -45,7 +51,7 @@ public class PayrollServer {
 
         System.out.println("================================");
         System.out.println("CORPORATE PAYROLL SYSTEM STARTED");
-        System.out.println("Open http://localhost:8080");
+        System.out.println("Server running on port " + port);
         System.out.println("================================");
     }
 
