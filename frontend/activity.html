@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayNexa | Activity Log</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/script.js" defer></script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">PN</div>
+            <div>
+                <h2>PayNexa</h2>
+                <p>Smart Payroll System</p>
+            </div>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav>
+            <a href="index.html" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="employees.html" class="nav-link">
+                <span>♙</span> Employees
+            </a>
+
+            <a href="payroll.html" class="nav-link">
+                <span>₹</span> Payroll
+            </a>
+
+            <a href="analytics.html" class="nav-link">
+                <span>▥</span> Analytics
+            </a>
+
+            <a href="activity.html" class="nav-link active">
+                <span>◷</span> Activity Log
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar">AD</div>
+                <div>
+                    <h4>Administrator</h4>
+                    <p>System Admin</p>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Activity Log</h1>
+                <p>Track important activities performed in the system.</p>
+            </div>
+
+            <div class="topbar-right">
+                <span id="currentDate"></span>
+            </div>
+        </header>
+
+        <!-- SUMMARY CARDS -->
+        <section class="activity-summary">
+
+            <div class="stat-card">
+                <p>Total Activities</p>
+                <h2 id="totalActivities">0</h2>
+                <span>Recorded activities</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Employee Activities</p>
+                <h2 id="employeeActivities">0</h2>
+                <span>Employee management</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Payroll Activities</p>
+                <h2 id="payrollActivities">0</h2>
+                <span>Payroll operations</span>
+            </div>
+
+            <div class="stat-card">
+                <p>System Activities</p>
+                <h2 id="systemActivities">0</h2>
+                <span>System operations</span>
+            </div>
+
+        </section>
+
+        <!-- ACTIVITY SECTION -->
+        <section class="activity-section">
+
+            <div class="activity-heading">
+                <div>
+                    <h2>Recent Activities</h2>
+                    <p>Overview of recent system operations</p>
+                </div>
+            </div>
+
+            <!-- SEARCH AND FILTER -->
+            <div class="activity-controls">
+
+                <input
+                    type="text"
+                    id="activitySearch"
+                    placeholder="Search activities..."
+                >
+
+                <select id="activityFilter">
+                    <option value="all">All Activities</option>
+                    <option value="employee">Employee</option>
+                    <option value="payroll">Payroll</option>
+                    <option value="system">System</option>
+                </select>
+
+            </div>
+
+            <!-- ACTIVITY TABLE -->
+            <div class="activity-table-wrapper">
+
+                <table class="activity-table">
+
+                    <thead>
+                        <tr>
+                            <th>Activity</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="activityTableBody"></tbody>
+
+                </table>
+
+            </div>
+
+            <p id="noActivities" class="no-activities" hidden>
+                No matching activities found.
+            </p>
+
+            <p id="activityMessage" style="margin-top: 15px;">
+                Loading activities...
+            </p>
+
+        </section>
+
+        <!-- NOTE -->
+        <div class="analytics-note">
+            <strong>Note:</strong>
+            Activity records are automatically generated and stored
+            through the Java backend.
+        </div>
+
+        <footer>
+            © 2026 PayNexa | Smart Payroll Management System
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="js/script.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", async function () {
+
+    const searchInput = document.getElementById("activitySearch");
+    const filterSelect = document.getElementById("activityFilter");
+
+    const tableBody = document.getElementById("activityTableBody");
+    const noActivities = document.getElementById("noActivities");
+    const activityMessage = document.getElementById("activityMessage");
+
+    let activities = [];
+
+    // LOAD ACTIVITIES
+    async function loadActivities() {
+
+        try {
+
+            const accessResponse = await fetch("/api/activities/access");
+
+            if (!accessResponse.ok) {
+                throw new Error("Unable to record system access.");
+            }
+
+            const response = await fetch("/api/activities");
+
+            if (!response.ok) {
+                throw new Error("Unable to load activities.");
+            }
+
+            activities = await response.json();
+
+            updateSummary();
+            displayActivities();
+
+            activityMessage.textContent =
+                activities.length + " activity record(s) loaded.";
+
+        } catch (error) {
+
+            console.error("Activity Log Error:", error);
+
+            activityMessage.textContent =
+                "Unable to load activities. Please check whether the Java server is running.";
+
+            noActivities.hidden = false;
+            noActivities.textContent =
+                "Activity records could not be loaded.";
+
+        }
+    }
+
+    // UPDATE SUMMARY
+    function updateSummary() {
+
+        const employeeCount = activities.filter(
+            item => item.category === "employee"
+        ).length;
+
+        const payrollCount = activities.filter(
+            item => item.category === "payroll"
+        ).length;
+
+        const systemCount = activities.filter(
+            item => item.category === "system"
+        ).length;
+
+        document.getElementById("totalActivities").textContent =
+            activities.length;
+
+        document.getElementById("employeeActivities").textContent =
+            employeeCount;
+
+        document.getElementById("payrollActivities").textContent =
+            payrollCount;
+
+        document.getElementById("systemActivities").textContent =
+            systemCount;
+    }
+
+    // DISPLAY ACTIVITIES
+    function displayActivities() {
+
+        tableBody.replaceChildren();
+
+        const searchText =
+            searchInput.value.trim().toLowerCase();
+
+        const selectedCategory = filterSelect.value;
+
+        let visibleCount = 0;
+
+        activities.forEach(activity => {
+
+            const category = activity.category || "";
+
+            const searchableText = [
+                activity.activity,
+                activity.description,
+                category,
+                activity.date,
+                activity.status
+            ].join(" ").toLowerCase();
+
+            const matchesSearch =
+                searchableText.includes(searchText);
+
+            const matchesCategory =
+                selectedCategory === "all" ||
+                category === selectedCategory;
+
+            if (!matchesSearch || !matchesCategory) {
+                return;
+            }
+
+            visibleCount++;
+
+            const row = document.createElement("tr");
+
+            const activityCell = document.createElement("td");
+            activityCell.textContent = activity.activity || "-";
+
+            const descriptionCell = document.createElement("td");
+            descriptionCell.textContent =
+                activity.description || "-";
+
+            const categoryCell = document.createElement("td");
+
+            const categoryLabel = document.createElement("span");
+
+            categoryLabel.textContent =
+                category.charAt(0).toUpperCase() +
+                category.slice(1);
+
+            categoryCell.appendChild(categoryLabel);
+
+            const dateCell = document.createElement("td");
+            dateCell.textContent = activity.date || "-";
+
+            const statusCell = document.createElement("td");
+
+            const statusLabel = document.createElement("span");
+
+            statusLabel.className = "activity-status success";
+            statusLabel.textContent = activity.status || "-";
+
+            statusCell.appendChild(statusLabel);
+
+            row.append(
+                activityCell,
+                descriptionCell,
+                categoryCell,
+                dateCell,
+                statusCell
+            );
+
+            tableBody.appendChild(row);
+
+        });
+
+        noActivities.hidden = visibleCount !== 0;
+
+        if (activities.length === 0) {
+
+            noActivities.textContent =
+                "No activities recorded yet.";
+
+        } else {
+
+            noActivities.textContent =
+                "No matching activities found.";
+
+        }
+    }
+
+    // SEARCH AND FILTER
+    searchInput.addEventListener("input", displayActivities);
+
+    filterSelect.addEventListener("change", displayActivities);
+
+    // INITIAL LOAD
+    await loadActivities();
+
+});
+
+</script>
+
+</body>
+</html>

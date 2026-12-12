@@ -1,0 +1,7 @@
+EmployeeID,Name,Email,Department,Type,BasicSalary,AdditionalAmount,Deductions
+"EMP201","Rahul Sharma","rahul@gmail.com","Finance","Full-Time",48000.0,5000.0,2000.0
+"EMP306","KESHAV IYER","keshav@gmail.com","Human Resources","Contractor",40000.0,2000.0,5000.0
+"EMP202","priya sharma","priya@gmail.com","Operations","Contractor",30000.0,15000.0,2000.0
+"EMP101","HASINI KAPOOR","hasini@gmail.com","Sales","Full-Time",70000.0,5000.0,2000.0
+"EMP402","Sudipta Mishra","sudipta@gmail.com","Finance","Full-Time",90000.0,5000.0,2000.0
+"EMP203","kumar","kumar@gmail.com","Marketing","Full-Time",30000.0,3900.0,3400.04

@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayNexa | Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/script.js" defer></script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">PN</div>
+            <div>
+                <h2>PayNexa</h2>
+                <p>Smart Payroll System</p>
+            </div>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav>
+            <a href="index.html" class="nav-link active">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="employees.html" class="nav-link">
+                <span>♙</span> Employees
+            </a>
+
+            <a href="payroll.html" class="nav-link">
+                <span>₹</span> Payroll
+            </a>
+
+            <a href="analytics.html" class="nav-link">
+                <span>▥</span> Analytics
+            </a>
+
+            <a href="activity.html" class="nav-link">
+                <span>◷</span> Activity Log
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar">AD</div>
+                <div>
+                    <h4>Administrator</h4>
+                    <p>System Admin</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome back! Here's your company overview.</p>
+            </div>
+
+            <div class="topbar-right">
+                <span id="currentDate"></span>
+                <div class="notification">🔔</div>
+            </div>
+        </header>
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome-banner">
+            <div>
+                <h2>Welcome to PayNexa 👋</h2>
+                <p>Manage employees, salaries and company payroll efficiently.</p>
+            </div>
+            <a href="employees.html" class="primary-btn">+ Add Employee</a>
+        </section>
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon blue">♙</div>
+                <p>Total Employees</p>
+                <h2 id="totalEmployees">0</h2>
+                <span>Registered employees</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">₹</div>
+                <p>Total Payroll</p>
+                <h2 id="totalPayroll">₹0</h2>
+                <span>Calculated salary amount</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon purple">▥</div>
+                <p>Departments</p>
+                <h2 id="totalDepartments">0</h2>
+                <span>Active departments</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">◷</div>
+                <p>Payroll Records</p>
+                <h2 id="totalRecords">0</h2>
+                <span>Saved payroll entries</span>
+            </div>
+
+        </section>
+
+        <!-- LOWER SECTION -->
+        <section class="dashboard-grid">
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Recent Employees</h3>
+                        <p>Recently registered employees</p>
+                    </div>
+
+                    <a href="employees.html">View all →</a>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Department</th>
+                                <th>Salary</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="recentEmployees">
+                            <tr>
+                                <td colspan="4" class="empty-state">
+                                    No employees added yet.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel quick-panel">
+                <h3>Quick Actions</h3>
+                <p>Manage your operations</p>
+
+                <a href="employees.html" class="quick-action">
+                    <span>♙</span>
+                    <div>
+                        <h4>Manage Employees</h4>
+                        <p>Add and view employees</p>
+                    </div>
+                    →
+                </a>
+
+                <a href="payroll.html" class="quick-action">
+                    <span>₹</span>
+                    <div>
+                        <h4>Process Payroll</h4>
+                        <p>Calculate employee salaries</p>
+                    </div>
+                    →
+                </a>
+
+                <a href="analytics.html" class="quick-action">
+                    <span>▥</span>
+                    <div>
+                        <h4>View Analytics</h4>
+                        <p>Explore payroll insights</p>
+                    </div>
+                    →
+                </a>
+            </div>
+
+        </section>
+
+        <footer>
+            © 2026 PayNexa | Smart Payroll Management System
+        </footer>
+
+    </main>
+</div>
+
+</body>
+</html>

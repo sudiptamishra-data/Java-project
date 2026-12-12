@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayNexa | Payroll</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/script.js" defer></script>
+</head>
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">PN</div>
+            <div>
+                <h2>PayNexa</h2>
+                <p>Smart Payroll System</p>
+            </div>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav>
+            <a href="index.html" class="nav-link"><span>▦</span> Dashboard</a>
+            <a href="employees.html" class="nav-link"><span>♙</span> Employees</a>
+            <a href="payroll.html" class="nav-link active"><span>₹</span> Payroll</a>
+            <a href="analytics.html" class="nav-link"><span>▥</span> Analytics</a>
+            <a href="activity.html" class="nav-link"><span>◷</span> Activity Log</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar">AD</div>
+                <div>
+                    <h4>Administrator</h4>
+                    <p>System Admin</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Payroll Management</h1>
+                <p>Calculate and manage employee salaries.</p>
+            </div>
+            <div class="topbar-right">
+                <span id="currentDate"></span>
+            </div>
+        </header>
+
+        <section class="stats-grid payroll-stats">
+            <div class="stat-card">
+                <div class="stat-icon blue">₹</div>
+                <p>Total Gross Salary</p>
+                <h2 id="grossSummary">₹0</h2>
+                <span>Before deductions</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">₹</div>
+                <p>Total Net Salary</p>
+                <h2 id="netSummary">₹0</h2>
+                <span>After deductions</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">▤</div>
+                <p>Payroll Records</p>
+                <h2 id="payrollCount">0</h2>
+                <span>Processed records</span>
+            </div>
+        </section>
+
+        <section class="panel payroll-form-panel">
+            <div class="panel-header">
+                <div>
+                    <h3>Salary Calculator</h3>
+                    <p>Enter salary details to calculate net pay.</p>
+                </div>
+            </div>
+
+            <form id="payrollForm">
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="payEmployee">Employee ID</label>
+                        <input type="text" id="payEmployee"
+                               placeholder="Enter employee ID" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="payMonth">Payroll Month</label>
+                        <input type="month" id="payMonth" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="basicSalary">Basic Salary (₹)</label>
+                        <input type="number" id="basicSalary"
+                               min="0" step="0.01"
+                               placeholder="Enter basic salary" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="allowance">Allowances (₹)</label>
+                        <input type="number" id="allowance"
+                               min="0" step="0.01"
+                               value="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="deduction">Deductions (₹)</label>
+                        <input type="number" id="deduction"
+                               min="0" step="0.01"
+                               value="0" required>
+                    </div>
+
+                </div>
+
+                <div class="salary-result">
+                    <div>
+                        <span>Gross Salary</span>
+                        <h2 id="grossSalary">₹0.00</h2>
+                    </div>
+
+                    <div>
+                        <span>Net Salary</span>
+                        <h2 id="netSalary">₹0.00</h2>
+                    </div>
+                </div>
+
+                <button type="button" id="calculateBtn"
+                        class="primary-btn form-submit">
+                    Calculate Salary
+                </button>
+
+                <button type="submit"
+                        class="primary-btn save-payroll-btn">
+                    Save Payroll
+                </button>
+
+                <p id="payrollMessage" class="form-message"></p>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <div>
+                    <h3>Payroll History</h3>
+                    <p>Previously calculated payroll records.</p>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Employee ID</th>
+                            <th>Month</th>
+                            <th>Gross Salary</th>
+                            <th>Deductions</th>
+                            <th>Net Salary</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="payrollTableBody">
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                No payroll records available.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>
+            © 2026 PayNexa | Smart Payroll Management System
+        </footer>
+
+    </main>
+</div>
+
+</body>
+</html>

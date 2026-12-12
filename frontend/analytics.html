@@ -1,0 +1,512 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayNexa | Analytics</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/script.js" defer></script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">PN</div>
+            <div>
+                <h2>PayNexa</h2>
+                <p>Smart Payroll System</p>
+            </div>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav>
+            <a href="index.html" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="employees.html" class="nav-link">
+                <span>♙</span> Employees
+            </a>
+
+            <a href="payroll.html" class="nav-link">
+                <span>₹</span> Payroll
+            </a>
+
+            <a href="analytics.html" class="nav-link active">
+                <span>▥</span> Analytics
+            </a>
+
+            <a href="activity.html" class="nav-link">
+                <span>◷</span> Activity Log
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar">AD</div>
+                <div>
+                    <h4>Administrator</h4>
+                    <p>System Admin</p>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Analytics Overview</h1>
+                <p>Insights into employee and payroll performance.</p>
+            </div>
+
+            <div class="topbar-right">
+                <span id="currentDate"></span>
+            </div>
+        </header>
+
+        <!-- ANALYTICS SUMMARY -->
+        <section class="analytics-stats">
+
+            <div class="stat-card">
+                <p>Total Employees</p>
+                <h2 id="totalEmployees">0</h2>
+                <span>Employee overview</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Monthly Gross Payroll</p>
+                <h2 id="monthlyPayroll">₹0</h2>
+                <span id="payrollMonth">Latest payroll month</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Monthly Net Payroll</p>
+                <h2 id="monthlyNetPayroll">₹0</h2>
+                <span>Take-home salary after deductions</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Average Salary</p>
+                <h2 id="averageSalary">₹0</h2>
+                <span>Average calculated salary</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Departments</p>
+                <h2 id="totalDepartments">0</h2>
+                <span>Across the organization</span>
+            </div>
+
+        </section>
+
+        <!-- ANALYTICS CHARTS -->
+        <section class="analytics-grid">
+
+            <div class="chart-card">
+                <h3>Employees by Department</h3>
+                <canvas id="departmentChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>Salary Distribution</h3>
+                <canvas id="salaryChart"></canvas>
+            </div>
+
+            <div class="chart-card wide-chart">
+                <h3>Gross Salary vs Net Salary</h3>
+                <canvas id="payrollChart"></canvas>
+            </div>
+
+        </section>
+
+        <!-- STATUS MESSAGE -->
+        <div class="analytics-note" id="analyticsMessage">
+            Loading live analytics data...
+        </div>
+
+        <footer>
+            © 2026 PayNexa | Smart Payroll Management System
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+
+let departmentChartInstance = null;
+let salaryChartInstance = null;
+let payrollChartInstance = null;
+
+// CURRENCY FORMAT
+const money = amount =>
+    new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 0
+    }).format(amount || 0);
+
+
+// LOAD ANALYTICS
+async function loadAnalytics() {
+
+    const message =
+        document.getElementById("analyticsMessage");
+
+    try {
+
+        const [employeeResponse, payrollResponse] =
+            await Promise.all([
+                fetch("/api/employees"),
+                fetch("/api/payroll")
+            ]);
+
+        if (!employeeResponse.ok || !payrollResponse.ok) {
+            throw new Error("Unable to retrieve analytics data.");
+        }
+
+        const employees = await employeeResponse.json();
+        const payrollRecords = await payrollResponse.json();
+
+        // TOTAL EMPLOYEES
+        const totalEmployees = employees.length;
+
+        document.getElementById("totalEmployees").textContent =
+            totalEmployees;
+
+        // DEPARTMENT COUNT
+        const departments = {};
+
+        employees.forEach(employee => {
+
+            const department =
+                employee.department || "Unassigned";
+
+            departments[department] =
+                (departments[department] || 0) + 1;
+
+        });
+
+        document.getElementById("totalDepartments").textContent =
+            Object.keys(departments).length;
+
+        // AVERAGE SALARY
+        const totalSalary = employees.reduce(
+            (sum, employee) =>
+                sum + Number(employee.netSalary || 0),
+            0
+        );
+
+        const averageSalary = totalEmployees
+            ? totalSalary / totalEmployees
+            : 0;
+
+        document.getElementById("averageSalary").textContent =
+            money(averageSalary);
+
+        // LATEST MONTH PAYROLL
+        const sortedRecords = [...payrollRecords].sort(
+            (a, b) => a.month.localeCompare(b.month)
+        );
+
+        const latestMonth = sortedRecords.length
+            ? sortedRecords[sortedRecords.length - 1].month
+            : null;
+
+        const latestMonthRecords = latestMonth
+            ? payrollRecords.filter(record =>
+                record.month === latestMonth)
+            : [];
+
+        const monthlyGross = latestMonthRecords.reduce(
+            (sum, record) =>
+                sum + Number(record.grossSalary || 0),
+            0
+        );
+
+        const monthlyNet = latestMonthRecords.reduce(
+            (sum, record) =>
+                sum + Number(record.netSalary || 0),
+            0
+        );
+
+        document.getElementById("monthlyPayroll").textContent =
+            money(monthlyGross);
+
+        document.getElementById("monthlyNetPayroll").textContent =
+            money(monthlyNet);
+
+        document.getElementById("payrollMonth").textContent =
+            latestMonth
+                ? "Payroll for " + latestMonth
+                : "No payroll records yet";
+
+        // EMPLOYEES BY DEPARTMENT CHART
+        const departmentLabels = Object.keys(departments);
+        const departmentValues = Object.values(departments);
+
+        if (departmentChartInstance) {
+            departmentChartInstance.destroy();
+        }
+
+        departmentChartInstance = new Chart(
+            document.getElementById("departmentChart"),
+            {
+                type: "doughnut",
+
+                data: {
+                    labels: departmentLabels.length
+                        ? departmentLabels
+                        : ["No employees"],
+
+                    datasets: [{
+                        data: departmentValues.length
+                            ? departmentValues
+                            : [1],
+
+                        backgroundColor: [
+                            "#4f7cff",
+                            "#8b5cf6",
+                            "#06b6d4",
+                            "#f59e0b",
+                            "#10b981",
+                            "#ec4899",
+                            "#f97316"
+                        ],
+
+                        borderWidth: 0
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+                            labels: {
+                                color: "#cbd5e1"
+                            }
+                        }
+                    }
+                }
+            }
+        );
+
+        // SALARY DISTRIBUTION CHART
+        const salaryRanges = [
+            { label: "0–20K", min: 0, max: 20000 },
+            { label: "20–40K", min: 20000, max: 40000 },
+            { label: "40–60K", min: 40000, max: 60000 },
+            { label: "60–80K", min: 60000, max: 80000 },
+            { label: "80K+", min: 80000, max: Infinity }
+        ];
+
+        const salaryValues = salaryRanges.map(range =>
+            employees.filter(employee => {
+
+                const salary =
+                    Number(employee.netSalary || 0);
+
+                return salary >= range.min &&
+                       salary < range.max;
+
+            }).length
+        );
+
+        if (salaryChartInstance) {
+            salaryChartInstance.destroy();
+        }
+
+        salaryChartInstance = new Chart(
+            document.getElementById("salaryChart"),
+            {
+                type: "bar",
+
+                data: {
+                    labels: salaryRanges.map(range => range.label),
+
+                    datasets: [{
+                        label: "Employees",
+                        data: salaryValues,
+                        backgroundColor: "#4f7cff",
+                        borderRadius: 6
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: "#cbd5e1"
+                            }
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: "#cbd5e1"
+                            },
+                            grid: {
+                                display: false
+                            }
+                        },
+
+                        y: {
+                            beginAtZero: true,
+
+                            ticks: {
+                                color: "#cbd5e1",
+                                precision: 0
+                            },
+
+                            grid: {
+                                color: "#263449"
+                            }
+                        }
+                    }
+                }
+            }
+        );
+
+        // GROSS VS NET PAYROLL CHART
+        const monthlyData = {};
+
+        payrollRecords.forEach(record => {
+
+            const month = record.month;
+
+            if (!monthlyData[month]) {
+                monthlyData[month] = {
+                    gross: 0,
+                    net: 0
+                };
+            }
+
+            monthlyData[month].gross +=
+                Number(record.grossSalary || 0);
+
+            monthlyData[month].net +=
+                Number(record.netSalary || 0);
+
+        });
+
+        const months = Object.keys(monthlyData).sort();
+
+        if (payrollChartInstance) {
+            payrollChartInstance.destroy();
+        }
+
+        payrollChartInstance = new Chart(
+            document.getElementById("payrollChart"),
+            {
+                type: "line",
+
+                data: {
+                    labels: months.length
+                        ? months
+                        : ["No records"],
+
+                    datasets: [
+                        {
+                            label: "Gross Salary",
+
+                            data: months.map(month =>
+                                monthlyData[month].gross
+                            ),
+
+                            borderColor: "#4f7cff",
+                            backgroundColor: "#4f7cff",
+                            tension: 0.4
+                        },
+
+                        {
+                            label: "Net Salary",
+
+                            data: months.map(month =>
+                                monthlyData[month].net
+                            ),
+
+                            borderColor: "#10b981",
+                            backgroundColor: "#10b981",
+                            tension: 0.4
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: "#cbd5e1"
+                            }
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: "#cbd5e1"
+                            },
+                            grid: {
+                                display: false
+                            }
+                        },
+
+                        y: {
+                            beginAtZero: true,
+
+                            title: {
+                                display: true,
+                                text: "Amount (₹)",
+                                color: "#cbd5e1"
+                            },
+
+                            ticks: {
+                                color: "#cbd5e1"
+                            },
+
+                            grid: {
+                                color: "#263449"
+                            }
+                        }
+                    }
+                }
+            }
+        );
+
+        message.textContent =
+            "Analytics successfully loaded from your Java backend and CSV records.";
+
+    } catch (error) {
+
+        console.error("Analytics Error:", error);
+
+        message.textContent =
+            "Unable to load analytics. Please check whether the Java server is running.";
+
+    }
+}
+
+document.addEventListener("DOMContentLoaded", loadAnalytics);
+
+</script>
+
+</body>
+</html>
